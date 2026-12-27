@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALTER ADMIN</title>
+  <meta name="theme-color" content="#0b091a" />
+  <style>
+    :root{
+      --bg:#070713; --card:#141329; --card2:#1c1a38; --line:rgba(167,139,250,.22);
+      --cyan:#22d3ee; --violet:#8b5cf6; --text:#f5f7ff; --muted:#9ea3c7;
+      --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;font-family:system-ui,-apple-system,"SF Pro Display",sans-serif;color:var(--text);
+      background:
+        radial-gradient(ellipse 90% 45% at 50% -5%, rgba(139,92,246,.36), rgba(34,211,238,.22) 52%, transparent 78%),
+        var(--bg);
+      min-height:100dvh;padding:14px 14px 90px;
+    }
+    main{max-width:540px;margin:0 auto}
+    h1{margin:0;font-size:22px;font-weight:900}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+    .field{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px;margin-bottom:8px;font-size:14px}
+    .btn{border:none;border-radius:11px;padding:9px 12px;font-weight:800;cursor:pointer;font-size:12px}
+    .cyan{background:linear-gradient(90deg,#22d3ee,#38bdf8);color:#06111c}
+    .ok{background:var(--ok);color:#04130a}
+    .bad{background:var(--bad);color:#fff}
+    .warn{background:var(--warn);color:#1f1300}
+    .dark{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+    .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+    .stat b{display:block;font-size:18px;color:var(--cyan)}
+    .stat span{font-size:11px;color:var(--muted)}
+    .tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+    .tab{white-space:nowrap;background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 13px;font-size:12px;cursor:pointer}
+    .tab.active{background:linear-gradient(90deg,#22d3ee,#8b5cf6);color:#06101b;font-weight:900;border-color:transparent}
+    .panel{display:none}.panel.active{display:block}
+    .item{border-bottom:1px solid rgba(255,255,255,.08);padding:11px 0}
+    .item:last-child{border-bottom:none}
+    .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .badge{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(139,92,246,.28);color:#ddd6fe}
+    .tag-pill{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(34,211,238,.16);color:var(--cyan);margin-right:4px;font-weight:800;direction:ltr;display:inline-block}
+    .muted{color:var(--muted);font-size:12px}
+    .pin-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:ltr;margin:14px 0}
+    .pin-box{height:58px;text-align:center;font-size:24px;font-weight:900;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);color:var(--cyan)}
+    a{color:var(--cyan);text-decoration:none;font-size:13px;font-weight:700}
+    .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1c1a38;border:1px solid var(--cyan);color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;display:none;z-index:99}
+  </style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<main>
+  <div class="topbar">
+    <div>
+      <h1>ALTER ADMIN</h1>
+      <div class="muted" id="adminRoleLabel">بوابة الإدارة • سيرفر ريسبكت</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn dark" id="logoutBtn" style="display:none" onclick="logout()">خروج</button>
+      <a href="./index-v2.html">التطبيق ←</a>
+    </div>
+  </div>
+
+  <section id="gateView" class="card" style="text-align:center;margin-top:24px">
+    <div style="font-size:18px;font-weight:900;margin-bottom:4px">دخول الإدارة</div>
+    <div class="muted">أدخل البريد الإلكتروني ورمز الإدارة المكون من 4 أرقام</div>
+    <input class="field" id="adminEmailInput" type="email" inputmode="email" placeholder="البريد الإلكتروني الإداري" style="margin-top:12px" />
+    <div class="pin-row">
+      <input class="pin-box" maxlength="1" inputmode="numeric" />
+      <input class="pin-box" maxlength="1" inputmode="numeric" />
+      <input class="pin-box" maxlength="1" inputmode="numeric" />
+      <input class="pin-box" maxlength="1" inputmode="numeric" />
+    </div>
+    <button class="btn cyan" style="width:100%;padding:12px" onclick="unlock()">دخول للوحة الإدارة</button>
+  </section>
+
+  <section id="adminView" style="display:none">
+    <div class="stats">
+      <div class="stat"><b id="stRanks">0</b><span>طلبات الرتب</span></div>
+      <div class="stat"><b id="stApps">0</b><span>طلبات التقديم</span></div>
+      <div class="stat"><b id="stWarns">0</b><span>التحذيرات</span></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('ranks',this)">طلبات الرتب</button>
+      <button class="tab" onclick="showTab('apps',this)">التقديم</button>
+      <button class="tab" onclick="showTab('warns',this)">التحذيرات</button>
+      <button class="tab" onclick="showTab('alerts',this)">التنبيهات والسجل</button>
+    </div>
+
+    <div class="panel active card" id="t-ranks">
+      <div style="font-weight:800;margin-bottom:6px">طلبات تفعيل الرتب المعلقة</div>
+      <div id="rankList" class="muted">لا توجد طلبات معلقة.</div>
+    </div>
+
+    <div class="panel card" id="t-apps">
+      <div style="font-weight:800;margin-bottom:6px">طلبات الانضمام (مصمم / متدرب)</div>
+      <div id="appList" class="muted">لا توجد طلبات تقديم.</div>
+    </div>
+
+    <div class="panel card" id="t-warns">
+      <div style="font-weight:800;margin-bottom:8px">إصدار تحذير مقفل (غير قابل للحذف)</div>
+      <input class="field" id="wMember" placeholder="اسم العضو أو التاق (مثال: #419)" />
+      <select class="field" id="wLevel">
+        <option value="المستوى 1">المستوى 1 (تنبيه)</option>
+        <option value="المستوى 2">المستوى 2 (تحذير)</option>
+        <option value="المستوى 3">المستوى 3 (نهائي)</option>
+      </select>
+      <input class="field" id="wReason" placeholder="سبب التحذير" />
+      <button class="btn cyan" style="width:100%" onclick="addWarn()">حفظ وإرسال التحذير</button>
+      <div id="warnList" style="margin-top:12px" class="muted"></div>
+    </div>
+
+    <div class="panel card" id="t-alerts">
+      <div style="font-weight:800;margin-bottom:8px">إرسال إعلان أو تنبيه عام</div>
+      <input class="field" id="aText" placeholder="اكتب نص الإعلان أو التنبيه..." />
+      <button class="btn cyan" style="width:100%" onclick="sendAlert()">نشر التنبيه في التطبيق</button>
+      <div style="font-weight:800;margin:14px 0 6px">سجل الإجراءات الإدارية</div>
+      <div id="logList" class="muted">لا توجد إجراءات مسجلة بعد.</div>
+    </div>
+  </section>
+</main>
+
+<script src="./alter-core-v2.js"></script>
+<script>
+let db = alterLoadDb();
+let currentAdmin = sessionStorage.getItem('alter_admin_role') || '';
+let currentAdminEmail = sessionStorage.getItem('alter_admin_email') || '';
+
+function save(){
+  alterSaveDb(db);
+  render();
+}
+function logAction(text){
+  db.logs = db.logs || [];
+  db.logs.unshift({by:currentAdmin||'الإدارة',email:currentAdminEmail||'',text,time:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})});
+}
+function toast(t){
+  const e=document.getElementById('toast');
+  e.textContent=t;e.style.display='block';
+  setTimeout(()=>e.style.display='none',1800);
+}
+
+const pins=[...document.querySelectorAll('.pin-box')];
+pins.forEach((el,i)=>el.addEventListener('input',()=>{if(el.value&&pins[i+1])pins[i+1].focus()}));
+
+function unlock(){
+  const email=adminEmailInput.value.trim().toLowerCase();
+  if(!alterValidEmail(email)){toast('أدخل بريداً إلكترونياً صحيحاً');adminEmailInput.focus();return}
+  const code=pins.map(x=>x.value).join('');
+  const role=ALTER_ADMIN_CODES[code];
+  if(!role){toast('رمز الإدارة غير صحيح');pins.forEach(x=>x.value='');pins[0].focus();return}
+  currentAdmin=role;
+  currentAdminEmail=email;
+  sessionStorage.setItem('alter_admin_role',role);
+  sessionStorage.setItem('alter_admin_email',email);
+  logAction(`دخول لوحة الإدارة بالبريد ${email}`);
+  save();
+  applyAuth();
+  toast('تم الدخول: '+role);
+}
+function logout(){
+  currentAdmin='';
+  currentAdminEmail='';
+  sessionStorage.removeItem('alter_admin_role');
+  sessionStorage.removeItem('alter_admin_email');
+  pins.forEach(x=>x.value='');
+  applyAuth();
+}
+function applyAuth(){
+  const ok=!!currentAdmin && !!currentAdminEmail;
+  gateView.style.display=ok?'none':'block';
+  adminView.style.display=ok?'block':'none';
+  logoutBtn.style.display=ok?'inline-block':'none';
+  adminRoleLabel.textContent=ok?`${currentAdmin} • ${currentAdminEmail}`:'بوابة الإدارة • سيرفر ريسبكت';
+  if(ok) render();
+}
+function showTab(id,el){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('t-'+id).classList.add('active');
+}
+
+function decideRank(id,approve){
+  const req=db.rankRequests.find(x=>x.id===id); if(!req)return;
+  req.status=approve?'مقبول':'مرفوض';
+  db.profile.pendingRank=null;
+  if(approve) db.profile.role=req.rank;
+  const tagTxt=req.tag?` ${req.tag}`:'';
+  const msg=approve?`تمت الموافقة على رتبة ${req.rank} لـ ${req.member}${tagTxt}`:`تم رفض طلب رتبة ${req.rank} لـ ${req.member}${tagTxt}`;
+  db.alerts.unshift(msg);
+  logAction(msg);
+  save(); toast(approve?'تمت الموافقة':'تم الرفض');
+}
+
+function setAppStatus(id,status){
+  const app=db.applications.find(x=>x.id===id); if(!app)return;
+  app.status=status;
+  if(app.name===db.profile.name) db.profile.status=status;
+  const msg=`تحديث حالة طلب ${app.name}${app.tag?' '+app.tag:''} إلى: ${status}`;
+  db.alerts.unshift(msg);
+  logAction(msg);
+  save(); toast('تم تحديث الحالة');
+}
+
+function addWarn(){
+  const member=wMember.value.trim(), lvl=wLevel.value, reason=wReason.value.trim();
+  if(!member||!reason)return toast('أكمل اسم العضو والسبب');
+  db.warns.unshift({id:Date.now(),member,by:currentAdmin||'الإدارة',byEmail:currentAdminEmail||'',lvl,reason,date:new Date().toLocaleDateString('ar-SA')});
+  db.alerts.unshift(`تحذير جديد (${lvl}) لـ ${member}: ${reason}`);
+  logAction(`إصدار تحذير ${lvl} لـ ${member}`);
+  wMember.value=wReason.value='';
+  save(); toast('تم حفظ التحذير');
+}
+
+function sendAlert(){
+  const text=aText.value.trim(); if(!text)return toast('اكتب نص التنبيه');
+  db.alerts.unshift(text);
+  logAction(`نشر تنبيه: ${text}`);
+  aText.value='';
+  save(); toast('تم نشر التنبيه');
+}
+
+function render(){
+  const pending=db.rankRequests.filter(x=>x.status==='معلق');
+  stRanks.textContent=pending.length;
+  stApps.textContent=db.applications.length;
+  stWarns.textContent=db.warns.length;
+
+  rankList.innerHTML=pending.length?pending.map(r=>`
+    <div class="item">
+      <div><b>${alterEsc(r.member)}</b>${r.tag?`<span class="tag-pill">${alterEsc(r.tag)}</span>`:''} يطلب تفعيل رتبة <span class="badge">${alterEsc(r.rank)}</span>${r.email?`<div class="muted">${alterEsc(r.email)}</div>`:''}</div>
+      <div class="actions">
+        <button class="btn ok" onclick="decideRank(${r.id},true)">موافقة</button>
+        <button class="btn bad" onclick="decideRank(${r.id},false)">رفض</button>
+      </div>
+    </div>`).join(''):'لا توجد طلبات معلقة.';
+
+  appList.innerHTML=db.applications.length?db.applications.map(a=>`
+    <div class="item">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><b>${alterEsc(a.name)} (${alterEsc(a.nick||'-')})</b>${a.tag?`<span class="tag-pill">${alterEsc(a.tag)}</span>`:''}</div>
+        <span class="badge">${alterEsc(a.status)}</span>
+      </div>
+      <div class="muted" style="margin-top:4px">
+        البريد: ${alterEsc(a.email||'-')} • العمر: ${alterEsc(a.age||'-')} • التخصص: ${alterEsc(a.track)}<br>
+        تيك توك: ${alterEsc(a.tiktok||'-')} • تواصل: ${alterEsc(a.contact||'-')}
+      </div>
+      <div class="actions">
+        <button class="btn dark" onclick="setAppStatus(${a.id},'تم استلامه')">تم استلامه</button>
+        <button class="btn warn" onclick="setAppStatus(${a.id},'قيد المراجعة')">قيد المراجعة</button>
+        <button class="btn ok" onclick="setAppStatus(${a.id},'مقبول')">قبول</button>
+        <button class="btn bad" onclick="setAppStatus(${a.id},'مرفوض')">رفض</button>
+      </div>
+    </div>`).join(''):'لا توجد طلبات تقديم.';
+
+  warnList.innerHTML=db.warns.length?db.warns.map(w=>`
+    <div class="item">
+      <div><b>${alterEsc(w.member)}</b> — <span class="badge">${alterEsc(w.lvl)}</span></div>
+      <div style="margin-top:4px">${alterEsc(w.reason)}</div>
+      <div class="muted">الإداري: ${alterEsc(w.by)}${w.byEmail?' ('+alterEsc(w.byEmail)+')':''} • ${alterEsc(w.date)} • مقفل</div>
+    </div>`).join(''):'لا توجد تحذيرات.';
+
+  const logs=db.logs||[];
+  logList.innerHTML=logs.length?logs.map(l=>`
+    <div class="item"><b>${alterEsc(l.by)}</b>${l.email?' <span class="muted">('+alterEsc(l.email)+')</span>':''}: ${alterEsc(l.text)} <span class="muted">(${alterEsc(l.time)})</span></div>
+  `).join(''):'لا توجد إجراءات مسجلة بعد.';
+}
+
+window.addEventListener('storage',e=>{if(e.key===ALTER_STORE_KEY){db=alterLoadDb();if(currentAdmin)render()}});
+applyAuth();
+</script>
+</body>
+</html>
