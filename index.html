@@ -52,6 +52,7 @@
     .chip.active{background:linear-gradient(90deg,#22d3ee,#6366f1);color:#06101b;font-weight:900;border-color:transparent}
     .msg{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px;margin-bottom:9px}
     .badge{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(139,92,246,.28);color:#ddd6fe;margin-right:6px}
+    .tag-pill{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(34,211,238,.16);color:var(--cyan);margin-right:4px;font-weight:800;direction:ltr;display:inline-block}
     .pin-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:ltr;margin:14px 0}
     .pin-box{height:58px;text-align:center;font-size:24px;font-weight:900;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);color:var(--cyan)}
     .row-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;gap:8px}
@@ -148,7 +149,7 @@
     <div class="card" style="display:flex;gap:12px;align-items:center">
       <div class="avatar" id="meAvatar">-</div>
       <div>
-        <div style="font-weight:900" id="meName">حساب جديد</div>
+        <div style="font-weight:900"><span id="meName">حساب جديد</span> <span class="tag-pill" id="meTag">#---</span></div>
         <div class="muted" id="meBio">لم يتم تحديد البيانات بعد</div>
         <span class="badge" id="meRankBadge">بدون رتبة</span>
       </div>
@@ -174,11 +175,8 @@
   <button data-p="me" onclick="go('me')">👤<span>حسابي</span></button>
 </nav>
 
+<script src="./alter-core.js"></script>
 <script>
-const CODES = {
-  '7394':'مالك','4829':'نائب المالك','9163':'إدارة عليا','3587':'إداري',
-  '6241':'مسؤول التقديم','8419':'مصمم','2956':'متدرب','5718':'مشرف','1084':'عضو'
-};
 const STAFF = ['مالك','نائب المالك','إدارة عليا','إداري'];
 const GROUPS = [
   {id:'general',name:'المحادثة العامة',ro:false},
@@ -191,23 +189,14 @@ const GROUPS = [
   {id:'admin',name:'الإدارة',ro:true}
 ];
 const STAGES = ['جديد','تم استلامه','قيد المراجعة','مقبول','مرفوض'];
-const esc = s => String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-const STORE_KEY = 'alter_core_v1';
-let db = JSON.parse(localStorage.getItem(STORE_KEY)||'null') || {
-  profile:{name:'',nick:'',age:'',track:'مصمم',tiktok:'',contact:'',role:'بدون رتبة',status:'لم يتم التقديم بعد',pendingRank:null},
-  applications:[],
-  rankRequests:[],
-  msgs:{},
-  warns:[],
-  alerts:[]
-};
+let db = alterLoadDb();
 let curGroup = 'general';
 const pins = [...document.querySelectorAll('.pin-box')];
 pins.forEach((el,i)=>el.addEventListener('input',()=>{if(el.value&&pins[i+1])pins[i+1].focus()}));
 
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
-function save(){localStorage.setItem(STORE_KEY,JSON.stringify(db));renderAll()}
+function save(){alterSaveDb(db);renderAll()}
 function go(p){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.p===p));
@@ -219,9 +208,11 @@ function pickRole(el){document.querySelectorAll('.pick').forEach(x=>x.classList.
 function sendApp(){
   const n=fName.value.trim(), nick=fNick.value.trim(), age=fAge.value.trim();
   if(!n||!nick||!age)return toast('أكمل الاسم واللقب والعمر');
+  const tag = alterEnsureMemberTag(db);
   const app = {
     id: Date.now(),
     name:n, nick, age,
+    tag,
     track:db.profile.track,
     tiktok:fTiktok.value.trim(),
     contact:fContact.value.trim(),
@@ -229,17 +220,18 @@ function sendApp(){
   };
   db.profile = {...db.profile, name:n, nick, age, tiktok:app.tiktok, contact:app.contact, status:'جديد'};
   db.applications.unshift(app);
-  db.alerts.unshift('تم إرسال طلب انضمامك بنجاح.');
+  db.alerts.unshift(`تم إرسال طلب انضمامك بنجاح (${tag}).`);
   save(); toast('تم إرسال طلب التقديم'); go('home');
 }
 
 function requestRank(){
   const code=pins.map(x=>x.value).join('');
-  const rank=CODES[code];
+  const rank=ALTER_CODES[code];
   if(!rank)return toast('رمز غير صحيح');
+  const tag = alterEnsureMemberTag(db);
   const who = db.profile.name || 'مستخدم جديد';
   db.profile.pendingRank = rank;
-  db.rankRequests.unshift({id:Date.now(), member:who, rank, status:'معلق'});
+  db.rankRequests.unshift({id:Date.now(), member:who, tag, rank, status:'معلق'});
   db.alerts.unshift(`تم إرسال طلب تفعيل رتبة ${rank} بانتظار الموافقة.`);
   pins.forEach(x=>x.value='');
   save(); toast('تم إرسال طلب التفعيل للإدارة');
@@ -250,10 +242,11 @@ function sendMsg(e){
   const g=GROUPS.find(x=>x.id===curGroup);
   if(g.ro && !STAFF.includes(db.profile.role))return toast('هذه المجموعة للقراءة فقط');
   if(!db.profile.name)return toast('أكمل بياناتك في التقديم أولاً');
+  const tag = alterEnsureMemberTag(db);
   const text=msgInput.value.trim(); if(!text)return;
   const time=new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
   db.msgs[curGroup]=db.msgs[curGroup]||[];
-  db.msgs[curGroup].push({a:db.profile.name,r:db.profile.role,t:text,time});
+  db.msgs[curGroup].push({a:db.profile.name,tag,r:db.profile.role,t:text,time});
   msgInput.value=''; save();
   if(optSound.checked) toast('تم الإرسال');
 }
@@ -265,7 +258,7 @@ function renderFeed(){
   const showT=optTime.checked;
   const list=db.msgs[curGroup]||[];
   feed.innerHTML=list.length
-    ? list.map(m=>`<div class="msg"><div style="display:flex;justify-content:space-between"><div><b>${esc(m.a)}</b><span class="badge">${esc(m.r)}</span></div>${showT?`<span class="muted">${esc(m.time)}</span>`:''}</div><div style="margin-top:5px">${esc(m.t)}</div></div>`).join('')
+    ? list.map(m=>`<div class="msg"><div style="display:flex;justify-content:space-between"><div><b>${alterEsc(m.a)}</b>${m.tag?`<span class="tag-pill">${alterEsc(m.tag)}</span>`:''}<span class="badge">${alterEsc(m.r)}</span></div>${showT?`<span class="muted">${alterEsc(m.time)}</span>`:''}</div><div style="margin-top:5px">${alterEsc(m.t)}</div></div>`).join('')
     : '<div class="muted" style="text-align:center;padding:28px">لا توجد رسائل بعد.</div>';
 }
 function renderAll(){
@@ -273,6 +266,7 @@ function renderAll(){
   greetName.textContent = p.name ? `أهلاً ${p.name}` : 'أهلاً بك في ALTER TEAM';
   avatarLetter.textContent = meAvatar.textContent = p.name ? p.name[0] : '-';
   meName.textContent = p.name || 'حساب جديد';
+  meTag.textContent = p.tag || '#---';
   meBio.textContent = p.name ? `${p.track}${p.age ? ' • '+p.age+' سنة' : ''}` : 'لم يتم تحديد البيانات بعد';
   meRankBadge.textContent = sRank.textContent = currentRankLabel.textContent = p.role;
   appStatusText.textContent = p.status;
@@ -287,15 +281,15 @@ function renderAll(){
     rankPendingCard.style.display='none';
   }
   homeAlerts.innerHTML = db.alerts.length
-    ? db.alerts.map(a=>`<div class="row-item">${esc(a)}</div>`).join('')
+    ? db.alerts.map(a=>`<div class="row-item">${alterEsc(a)}</div>`).join('')
     : 'لا توجد تنبيهات حالياً.';
   myWarns.innerHTML = db.warns.length
-    ? db.warns.map(w=>`<div class="row-item"><div><b>${esc(w.lvl)}</b> — ${esc(w.reason)}<div class="muted">الإداري: ${esc(w.by)} • ${esc(w.date)}</div></div><span class="badge">محفوظ</span></div>`).join('')
+    ? db.warns.map(w=>`<div class="row-item"><div><b>${alterEsc(w.lvl)}</b> — ${alterEsc(w.reason)}<div class="muted">الإداري: ${alterEsc(w.by)} • ${alterEsc(w.date)}</div></div><span class="badge">محفوظ</span></div>`).join('')
     : 'لا توجد تحذيرات مسجلة.';
   renderChips(); renderFeed();
 }
-function clearCache(){localStorage.removeItem(STORE_KEY);location.reload()}
-window.addEventListener('storage',e=>{if(e.key===STORE_KEY){db=JSON.parse(e.newValue)||db;renderAll()}});
+function clearCache(){localStorage.removeItem(ALTER_STORE_KEY);location.reload()}
+window.addEventListener('storage',e=>{if(e.key===ALTER_STORE_KEY){db=alterLoadDb();renderAll()}});
 renderAll();
 </script>
 </body>
