@@ -2,217 +2,285 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ALTER TEAM</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#00D4FF" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b091a" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #050B18;
-      color: #ffffff;
-      min-height: 100vh;
-      padding: 16px;
+    :root{
+      --bg:#070713; --card:#141329; --card2:#1c1a38; --line:rgba(167,139,250,.22);
+      --cyan:#22d3ee; --violet:#8b5cf6; --text:#f5f7ff; --muted:#9ea3c7; --ok:#22c55e; --warn:#f59e0b;
     }
-    .app {
-      max-width: 460px;
-      margin: 0 auto;
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;font-family:system-ui,-apple-system,"SF Pro Display",sans-serif;color:var(--text);
+      background:
+        radial-gradient(ellipse 90% 45% at 50% -5%, rgba(34,211,238,.42), rgba(139,92,246,.28) 52%, transparent 78%),
+        var(--bg);
+      min-height:100dvh;padding-bottom:88px;
     }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+    main{max-width:480px;margin:0 auto;padding:14px}
+    .page{display:none}.page.active{display:block}
+    h1{font-size:24px;margin:6px 0 12px;font-weight:900}
+    .hero{
+      background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(139,92,246,.34));
+      border:1px solid rgba(196,181,253,.35);border-radius:20px;padding:16px;margin-bottom:12px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
     }
-    .brand { font-weight: 800; color: #00D4FF; font-size: 20px; }
-    .badge {
-      background: #0B162C;
-      border: 1px solid #00D4FF55;
-      color: #7dd3fc;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-    }
-    .card {
-      background: #0B162C;
-      border: 1px solid #1e293b;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .tab {
-      background: #0B162C;
-      color: #94a3b8;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 9px 4px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab.active {
-      background: #00D4FF;
-      color: #050B18;
-      border-color: #00D4FF;
-    }
-    input, textarea, select {
-      width: 100%;
-      background: #050B18;
-      color: #fff;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 8px;
-      font-family: inherit;
-    }
-    button.primary {
-      width: 100%;
-      background: #00D4FF;
-      color: #050B18;
-      border: none;
-      border-radius: 10px;
-      padding: 11px;
-      font-weight: 800;
-      margin-top: 10px;
-      cursor: pointer;
-    }
-    .hidden { display: none; }
-    .msg {
-      background: #050B18;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 8px;
-      font-size: 13px;
-    }
-    .status {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: #0ea5e933;
-      color: #38bdf8;
-    }
+    .avatar{width:42px;height:42px;border-radius:13px;background:rgba(139,92,246,.35);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;font-weight:900}
+    .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .btn-cyan{background:linear-gradient(90deg,#22d3ee,#38bdf8);color:#06111c;border:none;border-radius:14px;padding:12px;font-weight:900;cursor:pointer}
+    .btn-dark{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px;font-weight:800;cursor:pointer}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+    .steps{display:flex;align-items:center;justify-content:space-between;margin-top:12px;position:relative}
+    .steps::before{content:"";position:absolute;left:8%;right:8%;top:7px;height:2px;background:rgba(255,255,255,.14)}
+    .step{position:relative;z-index:1;text-align:center;font-size:10px;color:var(--muted)}
+    .dot{width:14px;height:14px;border-radius:50%;margin:0 auto 5px;background:#2a284d;border:2px solid #524f84}
+    .step.done .dot{background:var(--cyan);border-color:#cffafe;box-shadow:0 0 10px var(--cyan)}
+    .step.done{color:var(--text);font-weight:700}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+    .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+    .stat b{display:block;font-size:15px;color:var(--cyan)}
+    .stat span{font-size:11px;color:var(--muted)}
+    .field{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:13px;padding:12px;margin-bottom:9px;font-size:14px}
+    .roles-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+    .pick{background:var(--card2);border:1.5px solid var(--line);border-radius:15px;padding:14px 10px;text-align:center;cursor:pointer}
+    .pick.active{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset;background:rgba(34,211,238,.1)}
+    .pick small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+    .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+    .chip{white-space:nowrap;background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer}
+    .chip.active{background:linear-gradient(90deg,#22d3ee,#6366f1);color:#06101b;font-weight:900;border-color:transparent}
+    .msg{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px;margin-bottom:9px}
+    .badge{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(139,92,246,.28);color:#ddd6fe;margin-right:6px}
+    .pin-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:ltr;margin:14px 0}
+    .pin-box{height:58px;text-align:center;font-size:24px;font-weight:900;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);color:var(--cyan)}
+    .row-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+    .row-item:last-child{border-bottom:none}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,10,26,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(10px + env(safe-area-inset-bottom))}
+    .nav button{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;cursor:pointer}
+    .nav button.active{color:var(--cyan);font-weight:800}
+    .muted{color:var(--muted);font-size:12px}
+    .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1c1a38;border:1px solid var(--cyan);color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;display:none;z-index:99}
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="top">
-      <div class="brand">ALTER TEAM</div>
-      <div class="badge" id="userBadge">زائر</div>
+<div class="toast" id="toast"></div>
+<main>
+  <section class="page active" id="p-home">
+    <h1>الرئيسية</h1>
+    <div class="hero">
+      <div>
+        <div class="muted" style="letter-spacing:1px">ALTER TEAM • RESPECT</div>
+        <div style="font-size:17px;font-weight:900" id="greetName">أهلاً، مكانك بيننا يقترب</div>
+        <div class="muted">تصميم • مونتاج • هوية سيرفر ريسبكت</div>
+      </div>
+      <div class="avatar" id="avatarLetter">A</div>
     </div>
-
-    <div class="tabs">
-      <button class="tab active" onclick="showTab('home', this)">الرئيسية</button>
-      <button class="tab" onclick="showTab('apply', this)">تقديم</button>
-      <button class="tab" onclick="showTab('chat', this)">المحادثات</button>
-      <button class="tab" onclick="showTab('profile', this)">حسابي</button>
+    <div class="btn-row">
+      <button class="btn-cyan" onclick="goChat('general')">الشات العام</button>
+      <button class="btn-dark" onclick="goChat('respect')">استعرض المجموعات</button>
     </div>
-
-    <div id="tab-home" class="card">
-      <h3 style="margin:0 0 8px;">حالة طلب الانضمام</h3>
-      <span class="status" id="appStatus">لم يتم التقديم بعد</span>
-      <p style="color:#94a3b8;font-size:13px;margin:10px 0 0;">
-        تُحدَّث هذه الحالة من لوحة الإدارة (ALTER ADMIN) بعد ربط قاعدة البيانات.
-      </p>
-      <button class="primary" onclick="askNotify()">تفعيل الإشعارات</button>
+    <div class="card">
+      <div class="muted">حالة طلبك</div>
+      <div style="font-size:19px;font-weight:900;color:var(--cyan)" id="appStatusText">قيد المراجعة</div>
+      <div class="steps" id="stepsBar"></div>
     </div>
-
-    <div id="tab-apply" class="card hidden">
-      <h3 style="margin:0 0 6px;">تقديم طلب انضمام</h3>
-      <input id="appName" placeholder="الاسم أو اللقب" />
-      <input id="appRole" placeholder="الدور المطلوب (مثال: مصمم، مشرف)" />
-      <textarea id="appNote" rows="3" placeholder="نبذة مختصرة عنك"></textarea>
-      <button class="primary" onclick="submitApp()">إرسال الطلب</button>
-      <div id="appResult" class="msg hidden"></div>
+    <div class="stats">
+      <div class="stat"><b id="sGroups">7</b><span>مجموعات</span></div>
+      <div class="stat"><b id="sMsgs">0</b><span>رسالة</span></div>
+      <div class="stat"><b id="sRank">عضو</b><span>رتبتك</span></div>
     </div>
-
-    <div id="tab-chat" class="card hidden">
-      <h3 style="margin:0 0 6px;">محادثات الفريق</h3>
-      <div id="chatList"></div>
-      <input id="chatInput" placeholder="اكتب رسالة..." />
-      <button class="primary" onclick="sendMsg()">إرسال</button>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:8px">آخر التنبيهات</div>
+      <div id="homeAlerts" class="muted">تم استلام طلبك — بانتظار المراجعة.</div>
     </div>
+  </section>
 
-    <div id="tab-profile" class="card hidden">
-      <h3 style="margin:0 0 6px;">تسجيل الدخول / الحساب</h3>
-      <input id="loginEmail" placeholder="البريد الإلكتروني" />
-      <input id="loginPass" type="password" placeholder="كلمة المرور" />
-      <button class="primary" onclick="saveAccount()">حفظ الدخول محلياً</button>
+  <section class="page" id="p-apply">
+    <h1>انضم إلى الفريق</h1>
+    <div class="card">
+      <input class="field" id="fName" placeholder="الاسم أو الاسم الثنائي" />
+      <input class="field" id="fNick" placeholder="اللقب" />
+      <input class="field" id="fAge" placeholder="العمر" />
+      <div class="roles-pick">
+        <div class="pick active" data-role="مصمم" onclick="pickRole(this)">🎨 <b>مصمم</b><small>يصمم تصميم جاهز</small></div>
+        <div class="pick" data-role="متدرب" onclick="pickRole(this)">🎓 <b>متدرب</b><small>ندربه ونساعده على التصميم</small></div>
+      </div>
+      <input class="field" id="fTiktok" placeholder="تيك توك @username" />
+      <input class="field" id="fContact" placeholder="وسيلة التواصل (ديسكورد أو حساب)" />
+      <button class="btn-cyan" style="width:100%" onclick="sendApp()">إرسال طلب التقديم</button>
     </div>
-  </div>
+  </section>
 
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('service-worker.js');
-    }
+  <section class="page" id="p-chat">
+    <div class="muted">ALTER TEAM</div>
+    <h1 style="margin-top:0">المحادثات</h1>
+    <div class="chips" id="chips"></div>
+    <div id="feed"></div>
+    <form onsubmit="sendMsg(event)" style="display:flex;gap:8px;margin-top:8px">
+      <input class="field" id="msgInput" style="margin:0" placeholder="اكتب رسالة..." required />
+      <button class="btn-cyan" type="submit">إرسال</button>
+    </form>
+  </section>
 
-    function showTab(name, btn) {
-      ['home', 'apply', 'chat', 'profile'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
-      });
-      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-    }
+  <section class="page" id="p-ranks">
+    <h1>تفعيل الرتبة</h1>
+    <div class="card" style="text-align:center">
+      <div class="muted">أدخل رمز رتبتك المكون من 4 أرقام</div>
+      <div class="pin-row">
+        <input class="pin-box" maxlength="1" inputmode="numeric" />
+        <input class="pin-box" maxlength="1" inputmode="numeric" />
+        <input class="pin-box" maxlength="1" inputmode="numeric" />
+        <input class="pin-box" maxlength="1" inputmode="numeric" />
+      </div>
+      <button class="btn-cyan" style="width:100%" onclick="requestRank()">إرسال طلب التفعيل</button>
+    </div>
+    <div class="card" id="rankPendingCard" style="display:none;border-color:rgba(245,158,11,.5)">
+      <div style="font-weight:900;color:var(--warn)" id="pendingRankTitle"></div>
+      <div class="muted" id="pendingRankSub">معلقة بانتظار موافقة الإدارة</div>
+    </div>
+    <div class="card"><span class="muted">رتبتك الحالية: </span><strong id="currentRankLabel">عضو</strong></div>
+  </section>
 
-    async function askNotify() {
-      if (!('Notification' in window)) return alert('المتصفح لا يدعم الإشعارات');
-      const perm = await Notification.requestPermission();
-      alert(perm === 'granted' ? 'تم تفعيل الإشعارات' : 'لم يتم السماح بالإشعارات');
-    }
+  <section class="page" id="p-me">
+    <h1>حسابي</h1>
+    <div class="card" style="display:flex;gap:12px;align-items:center">
+      <div class="avatar" id="meAvatar">س</div>
+      <div>
+        <div style="font-weight:900" id="meName">سارة محمد</div>
+        <div class="muted" id="meBio">تصميم ومونتاج • ريسبكت</div>
+        <span class="badge" id="meRankBadge">عضو</span>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">تحذيراتي (غير قابلة للحذف)</div>
+      <div id="myWarns" class="muted">لا توجد تحذيرات مسجلة.</div>
+    </div>
+    <div class="card">
+      <div class="row-item"><span>إظهار وقت الرسائل</span><input type="checkbox" id="optTime" checked onchange="saveOpts()" /></div>
+      <div class="row-item"><span>تنبيهات الإرسال</span><input type="checkbox" id="optSound" checked onchange="saveOpts()" /></div>
+      <div class="row-item"><span>ربط Supabase</span><button class="btn-dark" style="padding:6px 10px" onclick="setupSb()">إعداد</button></div>
+      <div class="row-item"><span>مسح الكاش المحلي</span><button class="btn-dark" style="padding:6px 10px" onclick="clearCache()">مسح</button></div>
+      <div class="row-item"><span>بوابة الإدارة</span><a href="./admin.html" class="muted">فتح ALTER ADMIN</a></div>
+    </div>
+  </section>
+</main>
 
-    function submitApp() {
-      const name = document.getElementById('appName').value.trim();
-      const role = document.getElementById('appRole').value.trim();
-      if (!name || !role) return alert('اكتب الاسم والدور');
-      const data = { name, role, status: 'قيد المراجعة' };
-      localStorage.setItem('alter_app', JSON.stringify(data));
-      document.getElementById('appStatus').textContent = data.status;
-      const box = document.getElementById('appResult');
-      box.textContent = 'تم حفظ الطلب: ' + name + ' (' + role + ')';
-      box.classList.remove('hidden');
-    }
+<nav class="nav">
+  <button class="active" data-p="home" onclick="go('home')">🏠<span>الرئيسية</span></button>
+  <button data-p="apply" onclick="go('apply')">📝<span>التقديم</span></button>
+  <button data-p="chat" onclick="go('chat')">💬<span>المحادثات</span></button>
+  <button data-p="ranks" onclick="go('ranks')">🛡️<span>الرتب</span></button>
+  <button data-p="me" onclick="go('me')">👤<span>حسابي</span></button>
+</nav>
 
-    function renderChat() {
-      const msgs = JSON.parse(localStorage.getItem('alter_msgs') || '["مرحباً بكم في ALTER TEAM"]');
-      document.getElementById('chatList').innerHTML = msgs.map(m => '<div class="msg">' + m + '</div>').join('');
-    }
+<script>
+const CODES = {
+  '7394':'مالك','4829':'نائب المالك','9163':'إدارة عليا','3587':'إداري',
+  '6241':'مسؤول التقديم','8419':'مصمم','2956':'متدرب','5718':'مشرف','1084':'عضو'
+};
+const GROUPS = [
+  {id:'general',name:'المحادثة العامة',ro:false},
+  {id:'announcements',name:'الإعلانات',ro:true},
+  {id:'designers',name:'المصممين',ro:false},
+  {id:'respect',name:'طلبات ريسبكت',ro:false},
+  {id:'creators',name:'صناع المحتوى',ro:false},
+  {id:'ideas',name:'الاقتراحات',ro:false},
+  {id:'reminder',name:'التذكير',ro:true},
+  {id:'admin',name:'الإدارة',ro:true}
+];
+const STAGES = ['جديد','تم استلامه','قيد المراجعة','مقبول','مرفوض'];
+const esc = s => String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-    function sendMsg() {
-      const inp = document.getElementById('chatInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      const msgs = JSON.parse(localStorage.getItem('alter_msgs') || '["مرحباً بكم في ALTER TEAM"]');
-      msgs.push(text);
-      localStorage.setItem('alter_msgs', JSON.stringify(msgs));
-      inp.value = '';
-      
-      renderChat();
-    }
+let db = JSON.parse(localStorage.getItem('alter_ui_v1')||'null') || {
+  name:'سارة محمد', role:'عضو', track:'مصمم', status:'قيد المراجعة', pendingRank:null,
+  msgs:{
+    general:[{a:'ريان',r:'مشرف',t:'منو جاهز لمونتاج فيديو الخميس؟',time:'10:24 ص'},{a:'لينا',r:'مصمم',t:'أنا أجهز الغلاف الليلة',time:'10:37 ص'}],
+    announcements:[{a:'فيصل',r:'مالك',t:'ممتاز، نعتمد هوية ريسبكت الجديدة.',time:'10:40 ص'}]
+  },
+  warns:[{lvl:'المستوى 1',reason:'تكرار الرسائل',by:'ريان',date:'2026/12/20'}],
+  sb:{url:'',key:''}
+};
+let curGroup = 'general', sb = null;
+const pins = [...document.querySelectorAll('.pin-box')];
+pins.forEach((el,i)=>el.addEventListener('input',()=>{if(el.value&&pins[i+1])pins[i+1].focus()}));
 
-    function saveAccount() {
-      const email = document.getElementById('loginEmail').value.trim();
-      if (!email) return alert('أدخل البريد الإلكتروني');
-      localStorage.setItem('alter_user', email);
-      document.getElementById('userBadge').textContent = email;
-      alert('تم الحفظ');
-    }
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
+function save(){localStorage.setItem('alter_ui_v1',JSON.stringify(db));renderAll()}
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.p===p));
+  document.getElementById('p-'+p).classList.add('active');
+}
+function goChat(g){curGroup=g;go('chat');renderChips();renderFeed()}
+function pickRole(el){document.querySelectorAll('.pick').forEach(x=>x.classList.remove('active'));el.classList.add('active');db.track=el.dataset.role}
 
-    const savedApp = JSON.parse(localStorage.getItem('alter_app') || 'null');
-    if (savedApp) document.getElementById('appStatus').textContent = savedApp.status;
-    const savedUser = localStorage.getItem('alter_user');
-    if (savedUser) document.getElementById('userBadge').textContent = savedUser;
-    renderChat();
-  </script>
+async function sendApp(){
+  const n=fName.value.trim(), nick=fNick.value.trim(), age=fAge.value.trim();
+  if(!n||!nick||!age)return toast('أكمل الاسم واللقب والعمر');
+  db.name=n; db.status='جديد'; save(); toast('تم إرسال طلب التقديم'); go('home');
+  if(sb) await sb.from('applications').insert({full_name:n,nickname:nick,age_range:age,specialty:db.track,tiktok_url:fTiktok.value.trim(),other_links:fContact.value.trim(),status:'جديد'});
+}
+
+async function requestRank(){
+  const code=pins.map(x=>x.value).join('');
+  const rank=CODES[code];
+  if(!rank)return toast('رمز غير صحيح');
+  db.pendingRank=rank; save(); toast('تم إرسال طلب التفعيل للإدارة');
+  if(sb) await sb.from('notifications').insert({target_member:'الإدارة',title:'طلب تفعيل رتبة',body:`${db.name} يطلب رتبة ${rank}`});
+}
+
+async function sendMsg(e){
+  e.preventDefault();
+  const g=GROUPS.find(x=>x.id===curGroup);
+  if(g.ro && !['مالك','نائب المالك','إدارة عليا','إداري'].includes(db.role))return toast('هذه المجموعة للقراءة فقط');
+  const text=msgInput.value.trim(); if(!text)return;
+  const time=new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+  db.msgs[curGroup]=db.msgs[curGroup]||[];
+  db.msgs[curGroup].push({a:db.name,r:db.role,t:text,time});
+  msgInput.value=''; save();
+  if(sb) await sb.from('messages').insert({group_id:curGroup,author:db.name,author_rank:db.role,body:text});
+}
+
+function renderChips(){
+  chips.innerHTML=GROUPS.map(g=>`<button class="chip ${g.id===curGroup?'active':''}" onclick="goChat('${g.id}')">${g.name}${g.ro?' 🔒':''}</button>`).join('');
+}
+function renderFeed(){
+  const showT=optTime.checked;
+  const list=db.msgs[curGroup]||[];
+  feed.innerHTML=list.length?list.map(m=>`<div class="msg"><div style="display:flex;justify-content:space-between"><div><b>${esc(m.a)}</b><span class="badge">${esc(m.r)}</span></div>${showT?`<span class="muted">${esc(m.time)}</span>`:''}</div><div style="margin-top:5px">${esc(m.t)}</div></div>`).join(''):'<div class="muted" style="text-align:center;padding:24px">لا توجد رسائل بعد.</div>';
+}
+function renderAll(){
+  greetName.textContent=`أهلاً ${db.name}، مكانك بيننا يقترب`;
+  avatarLetter.textContent=meAvatar.textContent=db.name[0]||'A';
+  meName.textContent=db.name; meRankBadge.textContent=sRank.textContent=currentRankLabel.textContent=db.role;
+  appStatusText.textContent=db.status;
+  const idx=Math.max(0,STAGES.indexOf(db.status));
+  stepsBar.innerHTML=STAGES.map((s,i)=>`<div class="step ${i<=idx?'done':''}"><div class="dot"></div>${s}</div>`).join('');
+  sMsgs.textContent=Object.values(db.msgs).reduce((a,b)=>a+b.length,0);
+  if(db.pendingRank){rankPendingCard.style.display='block';pendingRankTitle.textContent=`رتبة ${db.pendingRank}`;pendingRankSub.textContent='معلقة بانتظار موافقة الإدارة'}
+  myWarns.innerHTML=db.warns.map(w=>`<div class="row-item"><div><b>${esc(w.lvl)}</b> — ${esc(w.reason)}<div class="muted">الإداري: ${esc(w.by)} • ${esc(w.date)}</div></div><span class="badge">محفوظ</span></div>`).join('');
+  renderChips(); renderFeed();
+}
+function setupSb(){
+  const url=prompt('Supabase URL:',db.sb.url||''); if(url===null)return;
+  const key=prompt('Supabase anon key:',db.sb.key||''); if(key===null)return;
+  db.sb={url:url.trim(),key:key.trim()}; save(); initSb(); toast('تم الربط');
+}
+function initSb(){
+  if(!db.sb.url||!db.sb.key||!window.supabase)return;
+  sb=window.supabase.createClient(db.sb.url,db.sb.key);
+  sb.channel('rt_alter').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{
+    const r=p.new; if(!r||r.author===db.name)return;
+    db.msgs[r.group_id]=db.msgs[r.group_id]||[];
+    db.msgs[r.group_id].push({a:r.author,r:r.author_rank||'عضو',t:r.body,time:'الآن'});
+    save();
+  }).subscribe();
+}
+function clearCache(){localStorage.removeItem('alter_ui_v1');location.reload()}
+function saveOpts(){renderFeed()}
+renderAll(); initSb();
+</script>
 </body>
 </html>
