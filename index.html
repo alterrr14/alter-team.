@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ALTER TEAM</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#00D4FF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #050B18;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand { font-weight: 800; color: #00D4FF; font-size: 20px; }
+    .badge {
+      background: #0B162C;
+      border: 1px solid #00D4FF55;
+      color: #7dd3fc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .card {
+      background: #0B162C;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      background: #0B162C;
+      color: #94a3b8;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #00D4FF;
+      color: #050B18;
+      border-color: #00D4FF;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: #050B18;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      font-family: inherit;
+    }
+    button.primary {
+      width: 100%;
+      background: #00D4FF;
+      color: #050B18;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-weight: 800;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    .msg {
+      background: #050B18;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .status {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #0ea5e933;
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="brand">ALTER TEAM</div>
+      <div class="badge" id="userBadge">زائر</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('home', this)">الرئيسية</button>
+      <button class="tab" onclick="showTab('apply', this)">تقديم</button>
+      <button class="tab" onclick="showTab('chat', this)">المحادثات</button>
+      <button class="tab" onclick="showTab('profile', this)">حسابي</button>
+    </div>
+
+    <div id="tab-home" class="card">
+      <h3 style="margin:0 0 8px;">حالة طلب الانضمام</h3>
+      <span class="status" id="appStatus">لم يتم التقديم بعد</span>
+      <p style="color:#94a3b8;font-size:13px;margin:10px 0 0;">
+        تُحدَّث هذه الحالة من لوحة الإدارة (ALTER ADMIN) بعد ربط قاعدة البيانات.
+      </p>
+      <button class="primary" onclick="askNotify()">تفعيل الإشعارات</button>
+    </div>
+
+    <div id="tab-apply" class="card hidden">
+      <h3 style="margin:0 0 6px;">تقديم طلب انضمام</h3>
+      <input id="appName" placeholder="الاسم أو اللقب" />
+      <input id="appRole" placeholder="الدور المطلوب (مثال: مصمم، مشرف)" />
+      <textarea id="appNote" rows="3" placeholder="نبذة مختصرة عنك"></textarea>
+      <button class="primary" onclick="submitApp()">إرسال الطلب</button>
+      <div id="appResult" class="msg hidden"></div>
+    </div>
+
+    <div id="tab-chat" class="card hidden">
+      <h3 style="margin:0 0 6px;">محادثات الفريق</h3>
+      <div id="chatList"></div>
+      <input id="chatInput" placeholder="اكتب رسالة..." />
+      <button class="primary" onclick="sendMsg()">إرسال</button>
+    </div>
+
+    <div id="tab-profile" class="card hidden">
+      <h3 style="margin:0 0 6px;">تسجيل الدخول / الحساب</h3>
+      <input id="loginEmail" placeholder="البريد الإلكتروني" />
+      <input id="loginPass" type="password" placeholder="كلمة المرور" />
+      <button class="primary" onclick="saveAccount()">حفظ الدخول محلياً</button>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+
+    function showTab(name, btn) {
+      ['home', 'apply', 'chat', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    async function askNotify() {
+      if (!('Notification' in window)) return alert('المتصفح لا يدعم الإشعارات');
+      const perm = await Notification.requestPermission();
+      alert(perm === 'granted' ? 'تم تفعيل الإشعارات' : 'لم يتم السماح بالإشعارات');
+    }
+
+    function submitApp() {
+      const name = document.getElementById('appName').value.trim();
+      const role = document.getElementById('appRole').value.trim();
+      if (!name || !role) return alert('اكتب الاسم والدور');
+      const data = { name, role, status: 'قيد المراجعة' };
+      localStorage.setItem('alter_app', JSON.stringify(data));
+      document.getElementById('appStatus').textContent = data.status;
+      const box = document.getElementById('appResult');
+      box.textContent = 'تم حفظ الطلب: ' + name + ' (' + role + ')';
+      box.classList.remove('hidden');
+    }
+
+    function renderChat() {
+      const msgs = JSON.parse(localStorage.getItem('alter_msgs') || '["مرحباً بكم في ALTER TEAM"]');
+      document.getElementById('chatList').innerHTML = msgs.map(m => '<div class="msg">' + m + '</div>').join('');
+    }
+
+    function sendMsg() {
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      const msgs = JSON.parse(localStorage.getItem('alter_msgs') || '["مرحباً بكم في ALTER TEAM"]');
+      msgs.push(text);
+      localStorage.setItem('alter_msgs', JSON.stringify(msgs));
+      inp.value = '';
+      
+      renderChat();
+    }
+
+    function saveAccount() {
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email) return alert('أدخل البريد الإلكتروني');
+      localStorage.setItem('alter_user', email);
+      document.getElementById('userBadge').textContent = email;
+      alert('تم الحفظ');
+    }
+
+    const savedApp = JSON.parse(localStorage.getItem('alter_app') || 'null');
+    if (savedApp) document.getElementById('appStatus').textContent = savedApp.status;
+    const savedUser = localStorage.getItem('alter_user');
+    if (savedUser) document.getElementById('userBadge').textContent = savedUser;
+    renderChat();
+  </script>
+</body>
+</html>
