@@ -6,11 +6,10 @@
   <title>ALTER TEAM</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0b091a" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{
       --bg:#070713; --card:#141329; --card2:#1c1a38; --line:rgba(167,139,250,.22);
-      --cyan:#22d3ee; --violet:#8b5cf6; --text:#f5f7ff; --muted:#9ea3c7; --ok:#22c55e; --warn:#f59e0b;
+      --cyan:#22d3ee; --violet:#8b5cf6; --text:#f5f7ff; --muted:#9ea3c7; --warn:#f59e0b; --ok:#22c55e; --bad:#ef4444;
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     body{
@@ -18,7 +17,7 @@
       background:
         radial-gradient(ellipse 90% 45% at 50% -5%, rgba(34,211,238,.42), rgba(139,92,246,.28) 52%, transparent 78%),
         var(--bg);
-      min-height:100dvh;padding-bottom:88px;
+      min-height:100dvh;padding-bottom:92px;
     }
     main{max-width:480px;margin:0 auto;padding:14px}
     .page{display:none}.page.active{display:block}
@@ -55,13 +54,14 @@
     .badge{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(139,92,246,.28);color:#ddd6fe;margin-right:6px}
     .pin-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:ltr;margin:14px 0}
     .pin-box{height:58px;text-align:center;font-size:24px;font-weight:900;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);color:var(--cyan)}
-    .row-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+    .row-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;gap:8px}
     .row-item:last-child{border-bottom:none}
     .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,10,26,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(10px + env(safe-area-inset-bottom))}
     .nav button{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;cursor:pointer}
     .nav button.active{color:var(--cyan);font-weight:800}
     .muted{color:var(--muted);font-size:12px}
     .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1c1a38;border:1px solid var(--cyan);color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;display:none;z-index:99}
+    a{color:var(--cyan);text-decoration:none}
   </style>
 </head>
 <body>
@@ -72,10 +72,10 @@
     <div class="hero">
       <div>
         <div class="muted" style="letter-spacing:1px">ALTER TEAM • RESPECT</div>
-        <div style="font-size:17px;font-weight:900" id="greetName">أهلاً، مكانك بيننا يقترب</div>
+        <div style="font-size:17px;font-weight:900" id="greetName">أهلاً بك في ALTER TEAM</div>
         <div class="muted">تصميم • مونتاج • هوية سيرفر ريسبكت</div>
       </div>
-      <div class="avatar" id="avatarLetter">A</div>
+      <div class="avatar" id="avatarLetter">-</div>
     </div>
     <div class="btn-row">
       <button class="btn-cyan" onclick="goChat('general')">الشات العام</button>
@@ -83,17 +83,17 @@
     </div>
     <div class="card">
       <div class="muted">حالة طلبك</div>
-      <div style="font-size:19px;font-weight:900;color:var(--cyan)" id="appStatusText">قيد المراجعة</div>
+      <div style="font-size:19px;font-weight:900;color:var(--cyan)" id="appStatusText">لم يتم التقديم بعد</div>
       <div class="steps" id="stepsBar"></div>
     </div>
     <div class="stats">
-      <div class="stat"><b id="sGroups">7</b><span>مجموعات</span></div>
+      <div class="stat"><b>8</b><span>مجموعات</span></div>
       <div class="stat"><b id="sMsgs">0</b><span>رسالة</span></div>
-      <div class="stat"><b id="sRank">عضو</b><span>رتبتك</span></div>
+      <div class="stat"><b id="sRank">بدون رتبة</b><span>رتبتك</span></div>
     </div>
     <div class="card">
       <div style="font-weight:800;margin-bottom:8px">آخر التنبيهات</div>
-      <div id="homeAlerts" class="muted">تم استلام طلبك — بانتظار المراجعة.</div>
+      <div id="homeAlerts" class="muted">لا توجد تنبيهات حالياً.</div>
     </div>
   </section>
 
@@ -140,17 +140,17 @@
       <div style="font-weight:900;color:var(--warn)" id="pendingRankTitle"></div>
       <div class="muted" id="pendingRankSub">معلقة بانتظار موافقة الإدارة</div>
     </div>
-    <div class="card"><span class="muted">رتبتك الحالية: </span><strong id="currentRankLabel">عضو</strong></div>
+    <div class="card"><span class="muted">رتبتك الحالية: </span><strong id="currentRankLabel">بدون رتبة</strong></div>
   </section>
 
   <section class="page" id="p-me">
     <h1>حسابي</h1>
     <div class="card" style="display:flex;gap:12px;align-items:center">
-      <div class="avatar" id="meAvatar">س</div>
+      <div class="avatar" id="meAvatar">-</div>
       <div>
-        <div style="font-weight:900" id="meName">سارة محمد</div>
-        <div class="muted" id="meBio">تصميم ومونتاج • ريسبكت</div>
-        <span class="badge" id="meRankBadge">عضو</span>
+        <div style="font-weight:900" id="meName">حساب جديد</div>
+        <div class="muted" id="meBio">لم يتم تحديد البيانات بعد</div>
+        <span class="badge" id="meRankBadge">بدون رتبة</span>
       </div>
     </div>
     <div class="card">
@@ -158,11 +158,10 @@
       <div id="myWarns" class="muted">لا توجد تحذيرات مسجلة.</div>
     </div>
     <div class="card">
-      <div class="row-item"><span>إظهار وقت الرسائل</span><input type="checkbox" id="optTime" checked onchange="saveOpts()" /></div>
-      <div class="row-item"><span>تنبيهات الإرسال</span><input type="checkbox" id="optSound" checked onchange="saveOpts()" /></div>
-      <div class="row-item"><span>ربط Supabase</span><button class="btn-dark" style="padding:6px 10px" onclick="setupSb()">إعداد</button></div>
+      <div class="row-item"><span>إظهار وقت الرسائل</span><input type="checkbox" id="optTime" checked onchange="renderFeed()" /></div>
+      <div class="row-item"><span>تنبيهات الإرسال</span><input type="checkbox" id="optSound" checked /></div>
       <div class="row-item"><span>مسح الكاش المحلي</span><button class="btn-dark" style="padding:6px 10px" onclick="clearCache()">مسح</button></div>
-      <div class="row-item"><span>بوابة الإدارة</span><a href="./admin.html" class="muted">فتح ALTER ADMIN</a></div>
+      <div class="row-item"><span>بوابة الإدارة</span><a href="./admin.html">فتح ALTER ADMIN</a></div>
     </div>
   </section>
 </main>
@@ -180,6 +179,7 @@ const CODES = {
   '7394':'مالك','4829':'نائب المالك','9163':'إدارة عليا','3587':'إداري',
   '6241':'مسؤول التقديم','8419':'مصمم','2956':'متدرب','5718':'مشرف','1084':'عضو'
 };
+const STAFF = ['مالك','نائب المالك','إدارة عليا','إداري'];
 const GROUPS = [
   {id:'general',name:'المحادثة العامة',ro:false},
   {id:'announcements',name:'الإعلانات',ro:true},
@@ -193,54 +193,69 @@ const GROUPS = [
 const STAGES = ['جديد','تم استلامه','قيد المراجعة','مقبول','مرفوض'];
 const esc = s => String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-let db = JSON.parse(localStorage.getItem('alter_ui_v1')||'null') || {
-  name:'سارة محمد', role:'عضو', track:'مصمم', status:'قيد المراجعة', pendingRank:null,
-  msgs:{
-    general:[{a:'ريان',r:'مشرف',t:'منو جاهز لمونتاج فيديو الخميس؟',time:'10:24 ص'},{a:'لينا',r:'مصمم',t:'أنا أجهز الغلاف الليلة',time:'10:37 ص'}],
-    announcements:[{a:'فيصل',r:'مالك',t:'ممتاز، نعتمد هوية ريسبكت الجديدة.',time:'10:40 ص'}]
-  },
-  warns:[{lvl:'المستوى 1',reason:'تكرار الرسائل',by:'ريان',date:'2026/12/20'}],
-  sb:{url:'',key:''}
+const STORE_KEY = 'alter_core_v1';
+let db = JSON.parse(localStorage.getItem(STORE_KEY)||'null') || {
+  profile:{name:'',nick:'',age:'',track:'مصمم',tiktok:'',contact:'',role:'بدون رتبة',status:'لم يتم التقديم بعد',pendingRank:null},
+  applications:[],
+  rankRequests:[],
+  msgs:{},
+  warns:[],
+  alerts:[]
 };
-let curGroup = 'general', sb = null;
+let curGroup = 'general';
 const pins = [...document.querySelectorAll('.pin-box')];
 pins.forEach((el,i)=>el.addEventListener('input',()=>{if(el.value&&pins[i+1])pins[i+1].focus()}));
 
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
-function save(){localStorage.setItem('alter_ui_v1',JSON.stringify(db));renderAll()}
+function save(){localStorage.setItem(STORE_KEY,JSON.stringify(db));renderAll()}
 function go(p){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.p===p));
   document.getElementById('p-'+p).classList.add('active');
 }
 function goChat(g){curGroup=g;go('chat');renderChips();renderFeed()}
-function pickRole(el){document.querySelectorAll('.pick').forEach(x=>x.classList.remove('active'));el.classList.add('active');db.track=el.dataset.role}
+function pickRole(el){document.querySelectorAll('.pick').forEach(x=>x.classList.remove('active'));el.classList.add('active');db.profile.track=el.dataset.role}
 
-async function sendApp(){
+function sendApp(){
   const n=fName.value.trim(), nick=fNick.value.trim(), age=fAge.value.trim();
   if(!n||!nick||!age)return toast('أكمل الاسم واللقب والعمر');
-  db.name=n; db.status='جديد'; save(); toast('تم إرسال طلب التقديم'); go('home');
-  if(sb) await sb.from('applications').insert({full_name:n,nickname:nick,age_range:age,specialty:db.track,tiktok_url:fTiktok.value.trim(),other_links:fContact.value.trim(),status:'جديد'});
+  const app = {
+    id: Date.now(),
+    name:n, nick, age,
+    track:db.profile.track,
+    tiktok:fTiktok.value.trim(),
+    contact:fContact.value.trim(),
+    status:'جديد'
+  };
+  db.profile = {...db.profile, name:n, nick, age, tiktok:app.tiktok, contact:app.contact, status:'جديد'};
+  db.applications.unshift(app);
+  db.alerts.unshift('تم إرسال طلب انضمامك بنجاح.');
+  save(); toast('تم إرسال طلب التقديم'); go('home');
 }
 
-async function requestRank(){
+function requestRank(){
   const code=pins.map(x=>x.value).join('');
   const rank=CODES[code];
   if(!rank)return toast('رمز غير صحيح');
-  db.pendingRank=rank; save(); toast('تم إرسال طلب التفعيل للإدارة');
-  if(sb) await sb.from('notifications').insert({target_member:'الإدارة',title:'طلب تفعيل رتبة',body:`${db.name} يطلب رتبة ${rank}`});
+  const who = db.profile.name || 'مستخدم جديد';
+  db.profile.pendingRank = rank;
+  db.rankRequests.unshift({id:Date.now(), member:who, rank, status:'معلق'});
+  db.alerts.unshift(`تم إرسال طلب تفعيل رتبة ${rank} بانتظار الموافقة.`);
+  pins.forEach(x=>x.value='');
+  save(); toast('تم إرسال طلب التفعيل للإدارة');
 }
 
-async function sendMsg(e){
+function sendMsg(e){
   e.preventDefault();
   const g=GROUPS.find(x=>x.id===curGroup);
-  if(g.ro && !['مالك','نائب المالك','إدارة عليا','إداري'].includes(db.role))return toast('هذه المجموعة للقراءة فقط');
+  if(g.ro && !STAFF.includes(db.profile.role))return toast('هذه المجموعة للقراءة فقط');
+  if(!db.profile.name)return toast('أكمل بياناتك في التقديم أولاً');
   const text=msgInput.value.trim(); if(!text)return;
   const time=new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
   db.msgs[curGroup]=db.msgs[curGroup]||[];
-  db.msgs[curGroup].push({a:db.name,r:db.role,t:text,time});
+  db.msgs[curGroup].push({a:db.profile.name,r:db.profile.role,t:text,time});
   msgInput.value=''; save();
-  if(sb) await sb.from('messages').insert({group_id:curGroup,author:db.name,author_rank:db.role,body:text});
+  if(optSound.checked) toast('تم الإرسال');
 }
 
 function renderChips(){
@@ -249,38 +264,39 @@ function renderChips(){
 function renderFeed(){
   const showT=optTime.checked;
   const list=db.msgs[curGroup]||[];
-  feed.innerHTML=list.length?list.map(m=>`<div class="msg"><div style="display:flex;justify-content:space-between"><div><b>${esc(m.a)}</b><span class="badge">${esc(m.r)}</span></div>${showT?`<span class="muted">${esc(m.time)}</span>`:''}</div><div style="margin-top:5px">${esc(m.t)}</div></div>`).join(''):'<div class="muted" style="text-align:center;padding:24px">لا توجد رسائل بعد.</div>';
+  feed.innerHTML=list.length
+    ? list.map(m=>`<div class="msg"><div style="display:flex;justify-content:space-between"><div><b>${esc(m.a)}</b><span class="badge">${esc(m.r)}</span></div>${showT?`<span class="muted">${esc(m.time)}</span>`:''}</div><div style="margin-top:5px">${esc(m.t)}</div></div>`).join('')
+    : '<div class="muted" style="text-align:center;padding:28px">لا توجد رسائل بعد.</div>';
 }
 function renderAll(){
-  greetName.textContent=`أهلاً ${db.name}، مكانك بيننا يقترب`;
-  avatarLetter.textContent=meAvatar.textContent=db.name[0]||'A';
-  meName.textContent=db.name; meRankBadge.textContent=sRank.textContent=currentRankLabel.textContent=db.role;
-  appStatusText.textContent=db.status;
-  const idx=Math.max(0,STAGES.indexOf(db.status));
-  stepsBar.innerHTML=STAGES.map((s,i)=>`<div class="step ${i<=idx?'done':''}"><div class="dot"></div>${s}</div>`).join('');
-  sMsgs.textContent=Object.values(db.msgs).reduce((a,b)=>a+b.length,0);
-  if(db.pendingRank){rankPendingCard.style.display='block';pendingRankTitle.textContent=`رتبة ${db.pendingRank}`;pendingRankSub.textContent='معلقة بانتظار موافقة الإدارة'}
-  myWarns.innerHTML=db.warns.map(w=>`<div class="row-item"><div><b>${esc(w.lvl)}</b> — ${esc(w.reason)}<div class="muted">الإداري: ${esc(w.by)} • ${esc(w.date)}</div></div><span class="badge">محفوظ</span></div>`).join('');
+  const p = db.profile;
+  greetName.textContent = p.name ? `أهلاً ${p.name}` : 'أهلاً بك في ALTER TEAM';
+  avatarLetter.textContent = meAvatar.textContent = p.name ? p.name[0] : '-';
+  meName.textContent = p.name || 'حساب جديد';
+  meBio.textContent = p.name ? `${p.track}${p.age ? ' • '+p.age+' سنة' : ''}` : 'لم يتم تحديد البيانات بعد';
+  meRankBadge.textContent = sRank.textContent = currentRankLabel.textContent = p.role;
+  appStatusText.textContent = p.status;
+  const idx = STAGES.indexOf(p.status);
+  stepsBar.innerHTML = STAGES.map((s,i)=>`<div class="step ${idx>=0 && i<=idx?'done':''}"><div class="dot"></div>${s}</div>`).join('');
+  sMsgs.textContent = Object.values(db.msgs).reduce((a,b)=>a+b.length,0);
+  if(p.pendingRank){
+    rankPendingCard.style.display='block';
+    pendingRankTitle.textContent=`رتبة ${p.pendingRank}`;
+    pendingRankSub.textContent='معلقة بانتظار موافقة الإدارة';
+  } else {
+    rankPendingCard.style.display='none';
+  }
+  homeAlerts.innerHTML = db.alerts.length
+    ? db.alerts.map(a=>`<div class="row-item">${esc(a)}</div>`).join('')
+    : 'لا توجد تنبيهات حالياً.';
+  myWarns.innerHTML = db.warns.length
+    ? db.warns.map(w=>`<div class="row-item"><div><b>${esc(w.lvl)}</b> — ${esc(w.reason)}<div class="muted">الإداري: ${esc(w.by)} • ${esc(w.date)}</div></div><span class="badge">محفوظ</span></div>`).join('')
+    : 'لا توجد تحذيرات مسجلة.';
   renderChips(); renderFeed();
 }
-function setupSb(){
-  const url=prompt('Supabase URL:',db.sb.url||''); if(url===null)return;
-  const key=prompt('Supabase anon key:',db.sb.key||''); if(key===null)return;
-  db.sb={url:url.trim(),key:key.trim()}; save(); initSb(); toast('تم الربط');
-}
-function initSb(){
-  if(!db.sb.url||!db.sb.key||!window.supabase)return;
-  sb=window.supabase.createClient(db.sb.url,db.sb.key);
-  sb.channel('rt_alter').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{
-    const r=p.new; if(!r||r.author===db.name)return;
-    db.msgs[r.group_id]=db.msgs[r.group_id]||[];
-    db.msgs[r.group_id].push({a:r.author,r:r.author_rank||'عضو',t:r.body,time:'الآن'});
-    save();
-  }).subscribe();
-}
-function clearCache(){localStorage.removeItem('alter_ui_v1');location.reload()}
-function saveOpts(){renderFeed()}
-renderAll(); initSb();
+function clearCache(){localStorage.removeItem(STORE_KEY);location.reload()}
+window.addEventListener('storage',e=>{if(e.key===STORE_KEY){db=JSON.parse(e.newValue)||db;renderAll()}});
+renderAll();
 </script>
 </body>
 </html>
